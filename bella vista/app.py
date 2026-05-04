@@ -11,11 +11,8 @@ import string
 from dotenv import load_dotenv
 
 load_dotenv()
-
 import requests
 import smtplib
-import random
-import string
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from flask import Flask, flash, jsonify, redirect, render_template, request, url_for, session
@@ -100,6 +97,13 @@ def load_json(path: Path, default: Any) -> Any:
         return json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return _deepcopy(default)
+
+
+def initialize_storage() -> None:
+    """Ensure data directory and essential JSON files exist."""
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    get_availability()
+    get_reservations()
 
 
 def append_memory_log(record: Dict[str, Any]) -> None:
@@ -410,7 +414,6 @@ class BellaVistaAgent:
         )
 
         groq_messages = [{"role": "system", "content": system_prompt}]
-        groq_messages = [{"role": "system", "content": system_prompt}]
         for msg in history[-50:]:
             groq_messages.append(msg)
 
@@ -576,6 +579,7 @@ def home():
                 flash("That slot is fully booked. Please choose another time.", "error")
             else:
                 
+                reservations = get_reservations()
                 username = generate_username(request.form["name"].strip())
                 password = generate_password()
                 
