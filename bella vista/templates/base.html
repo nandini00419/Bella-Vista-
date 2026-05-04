@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ config.name }} | Reservations</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f8fafc;
+    }
+
+    .font-serif {
+      font-family: 'Playfair Display', serif;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div
+          class="w-10 h-10 bg-emerald-700 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-700/20">
+          <span class="text-white font-serif font-bold text-xl">BV</span>
+        </div>
+        <div>
+          <p class="text-lg font-serif font-bold tracking-tight text-slate-900 leading-none">{{ config.name }}</p>
+          <span class="text-[10px] text-slate-400 font-medium uppercase tracking-widest">Panchkula Elite</span>
+        </div>
+      </div>
+      <nav class="flex gap-6 text-sm font-semibold">
+        <a href="{{ url_for('home') }}"
+          class="{{ 'text-emerald-700' if request.endpoint == 'home' else 'text-slate-500 hover:text-slate-900' }}">Book
+          Table</a>
+
+        {% if session.get('user_id') %}
+        <a href="{{ url_for('my_booking') }}"
+          class="{{ 'text-emerald-700' if request.endpoint == 'my_booking' else 'text-slate-500 hover:text-slate-900' }}">My
+          Booking</a>
+        <a href="{{ url_for('reservations') }}"
+          class="{{ 'text-emerald-700' if request.endpoint == 'reservations' else 'text-slate-500 hover:text-slate-900' }}">View
+          Ledger</a>
+        <a href="{{ url_for('logout') }}" class="text-rose-600 hover:text-rose-700">Logout</a>
+        {% else %}
+        <a href="{{ url_for('login') }}"
+          class="{{ 'text-emerald-700' if request.endpoint == 'login' else 'text-slate-500 hover:text-slate-900' }}">Guest
+          Login</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="max-w-4xl mx-auto px-4 pt-6 space-y-2">
+      {% for category, message in messages %}
+      <div
+        class="px-4 py-3 rounded-lg border {% if category == 'error' %}border-rose-200 bg-rose-50 text-rose-800{% else %}border-emerald-200 bg-emerald-50 text-emerald-800{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 py-12 mt-16">
+    <div class="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-10 text-sm">
+      <div>
+        <h3 class="text-white font-serif text-xl mb-4">{{ config.name }}</h3>
+        <p>Merging traditional hospitality with AI-backed service in Panchkula.</p>
+      </div>
+      <div>
+        <h4 class="text-white font-bold mb-3 uppercase tracking-widest text-[11px]">Operating Hours</h4>
+        <p>Mon - Sun: {{ config.openingTime }} - {{ config.closingTime }}</p>
+        <p class="mt-2 text-emerald-500">Private events available</p>
+      </div>
+      <div>
+        <h4 class="text-white font-bold mb-3 uppercase tracking-widest text-[11px]">Contact</h4>
+        <p>Sector 5, Panchkula, Haryana</p>
+        <p class="mt-1">{{ config.managerEmail }}</p>
+        <p class="mt-2"><a href="{{ config.website }}" target="_blank"
+            class="text-emerald-500 hover:text-emerald-400">Visit Official Website &rarr;</a></p>
+      </div>
+    </div>
+    <div class="max-w-6xl mx-auto px-4 mt-10 pt-6 border-t border-slate-800 text-center text-xs opacity-50">
+      &copy; {{ now().year }} {{ config.name }}. All rights reserved.
+    </div>
+  </footer>
+</body>
+
+</html>

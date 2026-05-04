@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center p-4 relative overflow-hidden">
+
+    <!-- Decorative background elements -->
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl"></div>
+
+    <div class="w-full max-w-md relative z-10 animate-fade-in-up">
+        <div class="bg-white/80 backdrop-blur-xl border border-white/60 rounded-[2.5rem] shadow-2xl p-8 md:p-12">
+
+            <div class="text-center mb-10 space-y-2">
+                <div
+                    class="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl shadow-inner">
+                    🔒
+                </div>
+                <h2 class="text-3xl font-serif font-bold text-slate-900">Guest Access</h2>
+                <p class="text-slate-500 text-sm">Enter the secure credentials provided by your concierge.</p>
+            </div>
+
+            <form method="post" class="space-y-5">
+                <div>
+                    <label
+                        class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2 pl-4">Username</label>
+                    <input type="text" name="username" required
+                        class="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-emerald-500/20 font-semibold text-slate-700 transition-all placeholder:text-slate-300"
+                        placeholder="e.g. guest829">
+                </div>
+
+                <div>
+                    <label
+                        class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2 pl-4">Password</label>
+                    <input type="password" name="password" required
+                        class="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-emerald-500/20 font-semibold text-slate-700 transition-all placeholder:text-slate-300"
+                        placeholder="••••••••••••">
+                </div>
+
+                <button type="submit"
+                    class="w-full py-4 px-6 rounded-2xl font-black text-white bg-slate-900 hover:bg-black transition-all shadow-lg hover:shadow-xl translate-y-0 hover:-translate-y-1">
+                    Access My Booking
+                </button>
+            </form>
+
+            <div class="mt-8 text-center">
+                <a href="{{ url_for('home') }}"
+                    class="text-xs font-bold text-emerald-600 hover:text-emerald-800 transition uppercase tracking-widest">Back
+                    to Concierge</a>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    /* Custom scrollbar for chat */
+    .chat-scroll::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .chat-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .chat-scroll::-webkit-scrollbar-thumb {
+        background-color: rgba(16, 185, 129, 0.2);
+        border-radius: 20px;
+    }
+</style>
+
+<div class="max-w-6xl mx-auto px-4 py-8">
+
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <p class="text-sm font-bold text-emerald-600 uppercase tracking-[0.2em]">Secure Dashboard</p>
+            <h1 class="text-3xl md:text-4xl font-serif font-bold text-slate-900 mt-1">My Reservation</h1>
+        </div>
+        <a href="{{ url_for('logout') }}"
+            class="px-5 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-bold text-xs hover:bg-slate-200 transition">
+            Sign Out
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Left Column: Booking Details & Edit Forms -->
+        <div class="space-y-6">
+            <div class="bg-white rounded-[2.5rem] border border-slate-200 shadow-xl overflow-hidden relative">
+                <!-- Status Banner -->
+                <div
+                    class="px-8 py-4 flex items-center justify-between {{ 'bg-rose-600' if reservation.status == 'cancelled' else 'bg-emerald-600' }} text-white">
+                    <div class="flex items-center gap-3">
+                        <span
+                            class="w-2 h-2 rounded-full bg-white {{ 'animate-pulse' if reservation.status != 'cancelled' }}"></span>
+                        <span class="font-bold tracking-wider text-sm uppercase">
+                            {{ 'Booking Cancelled' if reservation.status == 'cancelled' else 'Confirmed Booking' }}
+                        </span>
+                    </div>
+                    <span class="font-mono text-white/80 text-xs">#{{ reservation.id }}</span>
+                </div>
+
+                <div class="p-8 lg:p-10 space-y-8">
+
+                    {% if reservation.status != 'cancelled' %}
+                    <!-- Edit Name Section -->
+                    <form action="{{ url_for('update_booking', booking_id=reservation.id) }}" method="POST"
+                        class="space-y-2">
+                        <label class="block text-xs font-black text-slate-400 uppercase tracking-widest">Guest
+                            Name</label>
+                        <div class="flex gap-2">
+                            <input type="text" name="guest_name" value="{{ reservation.name }}"
+                                class="flex-1 font-serif font-bold text-xl text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <button type="submit"
+                                class="text-xs bg-slate-800 text-white px-3 py-2 rounded-lg font-bold hover:bg-slate-700">Update</button>
+                        </div>
+                    </form>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Edit Date/Time Section -->
+                        <form action="{{ url_for('update_booking', booking_id=reservation.id) }}" method="POST"
+                            class="contents">
+                            <div>
+                                <label
+                                    class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-1">Date</label>
+                                <input type="date" name="date" value="{{ reservation.date }}"
+                                    class="w-full font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-1">Time</label>
+                                <select name="time"
+                                    class="w-full font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none">
+                                    {% for slot in config.slots %}
+                                    <option value="{{ slot }}" {% if reservation.time==slot %}selected{% endif %}>{{
+                                        slot }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="md:col-span-2 text-right">
+                                <button type="submit"
+                                    class="text-xs bg-slate-800 text-white px-4 py-2 rounded-lg font-bold hover:bg-slate-700">Change
+                                    Time</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-1">Party
+                            Size</label>
+                        <div
+                            class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-700 rounded-lg font-bold text-sm">
+                            <span>👥</span> {{ reservation.people }} Guests
+                        </div>
+                    </div>
+
+                    {% if reservation.orders %}
+                    <div class="mt-4">
+                        <label
+                            class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Pre-ordered
+                            Items</label>
+                        <ul class="space-y-2">
+                            {% for item in reservation.orders %}
+                            <li
+                                class="flex items-center gap-2 text-sm font-bold text-slate-700 bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-100">
+                                <span>🍽️</span> {{ item }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <!-- Read Only View for Cancelled -->
+                    <div>
+                        <p class="text-center text-slate-500 italic">This booking has been cancelled. You can verify the
+                            details below.</p>
+                        <div class="mt-6 space-y-4 opacity-50 pointer-events-none">
+                            <p><strong class="text-xs uppercase tracking-widest text-slate-400">Name:</strong> <span
+                                    class="font-serif font-bold">{{ reservation.name }}</span></p>
+                            <p><strong class="text-xs uppercase tracking-widest text-slate-400">Date:</strong> <span>{{
+                                    reservation.date }}</span></p>
+                            <p><strong class="text-xs uppercase tracking-widest text-slate-400">Time:</strong> <span>{{
+                                    reservation.time }}</span></p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="pt-6 border-t border-slate-100 {{ 'hidden' if reservation.status == 'cancelled' }}">
+                        <p class="text-slate-500 text-sm leading-relaxed mb-6">
+                            Need to change plans? You can cancel your reservation below.
+                        </p>
+
+                        <form method="post" action="{{ url_for('client_cancel', booking_id=reservation.id) }}"
+                            class="w-full">
+                            <button type="submit"
+                                class="w-full py-3 px-6 bg-white border-2 border-rose-100 text-rose-600 rounded-xl font-bold hover:bg-rose-50 hover:border-rose-200 transition-all text-sm flex items-center justify-center gap-2"
+                                onclick="return confirm('Are you sure you want to cancel this booking? We will keep your table open for others.');">
+                                <span>✕</span> Cancel Booking
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Special Guest Menu Toggle -->
+            {% if reservation.status != 'cancelled' %}
+            <div
+                class="bg-gradient-to-r from-purple-900 to-indigo-900 rounded-[2.5rem] p-8 text-white shadow-xl relative overflow-hidden group">
+                <div class="relative z-10 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-serif text-2xl font-bold text-amber-300">Special Guest?</h3>
+                        <p class="text-white/80 text-sm mt-1">Unlock our exclusive pre-order menu.</p>
+                    </div>
+                    <button onclick="document.getElementById('special-menu').classList.toggle('hidden')"
+                        class="px-5 py-2 bg-white/10 backdrop-blur border border-white/20 rounded-xl font-bold text-sm hover:bg-white/20 transition">
+                        View Menu
+                    </button>
+                </div>
+                <div class="absolute -right-10 -bottom-10 text-9xl opacity-10">🍾</div>
+
+                <!-- Hidden Menu -->
+                <div id="special-menu" class="hidden mt-8 pt-6 border-t border-white/10 space-y-6 animate-fade-in">
+                    <div>
+                        <h4 class="font-bold text-amber-300 uppercase tracking-widest text-xs mb-3">Starters</h4>
+                        <ul class="space-y-2 text-sm text-white/90">
+                            <li class="flex justify-between"><span>Bruschetta</span> <span>₹450</span></li>
+                            <li class="flex justify-between"><span>Stuffed Mushrooms</span> <span>₹400</span></li>
+                            <li class="flex justify-between"><span>Paneer Tikka</span> <span>₹500</span></li>
+                            <li class="flex justify-between"><span>Chicken Satay</span> <span>₹550</span></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-amber-300 uppercase tracking-widest text-xs mb-3">Mains</h4>
+                        <ul class="space-y-2 text-sm text-white/90">
+                            <li class="flex justify-between"><span>Grilled Salmon</span> <span>₹1200</span></li>
+                            <li class="flex justify-between"><span>Pasta Alfredo</span> <span>₹650</span></li>
+                            <li class="flex justify-between"><span>Mushroom Risotto</span> <span>₹700</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column: Chatbot -->
+        <div class="h-full min-h-[600px]">
+            <div
+                class="bg-white rounded-[2.5rem] border border-slate-200 shadow-xl overflow-hidden h-full flex flex-col">
+                <div class="p-6 border-b border-slate-100 flex items-center gap-4 bg-slate-50/50">
+                    <div class="relative">
+                        <div
+                            class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center text-xl shadow-sm">
+                            🤖
+                        </div>
+                        <div
+                            class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white animate-pulse">
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900">Concierge Chat</h3>
+                        <p class="text-xs text-slate-500 font-medium">Ask about menu, drinks, or booking details</p>
+                    </div>
+                </div>
+
+                <!-- Chat Area -->
+                <div id="chat-log" class="flex-1 p-6 overflow-y-auto space-y-4 chat-scroll bg-slate-50/30">
+                    <div class="flex gap-3">
+                        <div
+                            class="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center text-sm flex-shrink-0">
+                            🤖</div>
+                        <div
+                            class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm text-slate-700 text-sm leading-relaxed border border-slate-100 max-w-[85%]">
+                            Hello {{ reservation.name }}! I can help you with menu inquiries or questions about your
+                            booking. What would you like to know?
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="p-4 bg-white border-t border-slate-100">
+                    <form id="chat-form" class="flex gap-2" onsubmit="return false;">
+                        <input id="chat-input" type="text" placeholder="Ask about food, drinks..."
+                            class="flex-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:bg-white transition-all font-medium text-slate-700 text-sm">
+                        <button id="chat-send"
+                            class="px-4 py-3 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-all font-bold shadow-lg shadow-emerald-600/20">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                            </svg>
+                        </button>
+                    </form>
+                    <div id="chat-status" class="text-center text-xs text-slate-400 mt-2 h-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const log = document.getElementById('chat-log');
+    const input = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('chat-send');
+    const status = document.getElementById('chat-status');
+
+    // Maintain conversation history
+    let history = [
+        { role: "system", content: "You are the Bella Vista Concierge assisting a guest with an existing booking. You know the menu." }
+    ];
+
+    function scrollToBottom() {
+        log.scrollTop = log.scrollHeight;
+    }
+
+    async function sendMessage(text) {
+        if (!text) return;
+
+        addMessage('You', text);
+
+        // Update local history
+        history.push({ role: "user", content: text });
+
+        input.value = '';
+        sendBtn.disabled = true;
+        status.textContent = 'Concierge is typing...';
+
+        try {
+            const res = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ messages: history })
+            });
+            const data = await res.json();
+
+            let reply = data.reply || data.error || "Sorry, I'm having trouble connecting.";
+            addMessage('Concierge', reply, data.options);
+
+            // Update history with response
+            history.push({ role: "assistant", content: reply });
+
+        } catch (err) {
+            addMessage('Concierge', 'Network error. Please try again.');
+        } finally {
+            sendBtn.disabled = false;
+            status.textContent = '';
+            input.focus();
+        }
+    }
+
+    function addMessage(sender, text, options = []) {
+        const isUser = sender === 'You';
+        const wrapper = document.createElement('div');
+        wrapper.className = isUser ? 'flex gap-3 justify-end' : 'flex gap-3';
+
+        // Avatar
+        const avatar = document.createElement('div');
+        avatar.className = `w-8 h-8 rounded-full flex items-center justify-center text-sm flex-shrink-0 ${isUser ? 'bg-slate-200 order-2' : 'bg-emerald-100'}`;
+        avatar.textContent = isUser ? '👤' : '🤖';
+
+        // Message Content Container (Bubble + Options)
+        const contentContainer = document.createElement('div');
+        contentContainer.className = "flex flex-col gap-2 max-w-[85%]";
+        if (isUser) contentContainer.classList.add("items-end");
+
+        // Bubble
+        const bubble = document.createElement('div');
+        bubble.className = isUser
+            ? 'bg-emerald-600 text-white p-3 rounded-2xl rounded-tr-none shadow-md text-sm leading-relaxed'
+            : 'bg-white p-3 rounded-2xl rounded-tl-none shadow-sm text-slate-700 text-sm leading-relaxed border border-slate-100';
+
+        // Handle newlines
+        bubble.innerHTML = text.replace(/\n/g, '<br>');
+
+        contentContainer.appendChild(bubble);
+
+        wrapper.appendChild(avatar);
+        wrapper.appendChild(contentContainer);
+        log.appendChild(wrapper);
+        scrollToBottom();
+    }
+
+    document.getElementById('chat-form').addEventListener('submit', () => sendMessage(input.value.trim()));
+    sendBtn.addEventListener('click', () => sendMessage(input.value.trim()));
+</script>
+{% endblock %}

@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  /* Custom scrollbar for chat */
+  .chat-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .chat-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .chat-scroll::-webkit-scrollbar-thumb {
+    background-color: rgba(16, 185, 129, 0.2);
+    border-radius: 20px;
+  }
+
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+  }
+</style>
+
+<div class="relative min-h-screen flex items-center justify-center p-4">
+  <!-- Background Image with Overlay -->
+  <div class="fixed inset-0 z-0">
+    <img src="{{ url_for('static', filename='welcome_resort.png') }}" class="w-full h-full object-cover"
+      alt="Bella Vista Resort Night View">
+    <div class="absolute inset-0 bg-slate-900/60"></div>
+  </div>
+
+  <div class="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+    <!-- Left Panel: Content & Options -->
+    <div class="lg:col-span-5 text-white space-y-8 mt-10 lg:mt-0">
+      <div class="space-y-4 animate-fade-in-up">
+        <p class="text-emerald-400 font-bold tracking-[0.3em] text-sm uppercase">Bella Vista Panchkula</p>
+        <h1 class="text-5xl md:text-6xl font-serif font-black leading-tight">
+          WELCOME TO<br>THE RESORT
+        </h1>
+        <p class="text-slate-200 text-lg max-w-md font-light">
+          Experience the finest view & flavors. How can I help you today?
+        </p>
+      </div>
+
+      <!-- Option Chips -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="triggerOption('Resort Booking')"
+          class="glass-panel text-slate-900 px-4 py-3 rounded-xl font-bold hover:bg-white hover:scale-105 transition-all text-sm text-left flex items-center gap-2">
+          <span>🏝️</span> Resort Booking
+        </button>
+        <button onclick="triggerOption('Table Booking')"
+          class="glass-panel text-slate-900 px-4 py-3 rounded-xl font-bold hover:bg-white hover:scale-105 transition-all text-sm text-left flex items-center gap-2">
+          <span>🍽️</span> Table Booking
+        </button>
+        <button onclick="triggerOption('Room Booking')"
+          class="glass-panel text-slate-900 px-4 py-3 rounded-xl font-bold hover:bg-white hover:scale-105 transition-all text-sm text-left flex items-center gap-2">
+          <span>🛏️</span> Room Booking
+        </button>
+        <button onclick="triggerOption('Party Hall Booking')"
+          class="glass-panel text-slate-900 px-4 py-3 rounded-xl font-bold hover:bg-white hover:scale-105 transition-all text-sm text-left flex items-center gap-2">
+          <span>🎉</span> Party Hall
+        </button>
+        <button onclick="triggerOption('Rooftop Booking')"
+          class="glass-panel text-slate-900 px-4 py-3 rounded-xl font-bold hover:bg-white hover:scale-105 transition-all text-sm text-left flex items-center gap-2">
+          <span>🍸</span> Rooftop Night
+        </button>
+        <button onclick="triggerOption('Event Voucher')"
+          class="glass-panel text-slate-900 px-4 py-3 rounded-xl font-bold hover:bg-white hover:scale-105 transition-all text-sm text-left flex items-center gap-2">
+          <span>🎟️</span> Event Voucher
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Panel: Chat Interface -->
+    <div class="lg:col-span-7 w-full">
+      <div
+        class="bg-white/95 backdrop-blur-xl rounded-[2.5rem] shadow-2xl overflow-hidden border border-white/50 h-[600px] flex flex-col">
+
+        <!-- Chat Header -->
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-white/50">
+          <div class="flex items-center gap-4">
+            <div class="relative">
+              <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-2xl shadow-sm">
+                🤖
+              </div>
+              <div
+                class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white animate-pulse">
+              </div>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-lg">Bella Vista Concierge</h3>
+              <p class="text-xs text-slate-500 font-medium tracking-wide">ALWAYS ONLINE</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div id="chat-log" class="flex-1 p-6 overflow-y-auto space-y-4 chat-scroll bg-slate-50/50">
+          <div class="flex gap-3">
+            <div class="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center text-sm flex-shrink-0">🤖
+            </div>
+            <div
+              class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm text-slate-700 text-sm leading-relaxed border border-slate-100 max-w-[85%]">
+              Welcome to Bella Vista! I can help you book tables, rooms, or party halls. Please select an option or ask
+              me directly!
+            </div>
+          </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="p-4 bg-white border-t border-slate-100">
+          <form id="chat-form" class="flex gap-2" onsubmit="return false;">
+            <input id="chat-input" type="text" placeholder="Type your message..."
+              class="flex-1 px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:bg-white transition-all font-medium text-slate-700">
+            <button id="chat-send"
+              class="px-6 py-4 bg-emerald-600 text-white rounded-2xl hover:bg-emerald-700 transition-all font-bold shadow-lg shadow-emerald-600/20">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+            </button>
+          </form>
+          <div id="chat-status" class="text-center text-xs text-slate-400 mt-2 h-4"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const log = document.getElementById('chat-log');
+  const input = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('chat-send');
+  const status = document.getElementById('chat-status');
+
+  // Maintain conversation history
+  let history = [
+    { role: "system", content: "You are the Bella Vista Concierge." }
+  ];
+
+  function scrollToBottom() {
+    log.scrollTop = log.scrollHeight;
+  }
+
+  async function sendMessage(text) {
+    if (!text) return;
+
+    addMessage('You', text);
+
+    // Update local history
+    history.push({ role: "user", content: text });
+
+    input.value = '';
+    sendBtn.disabled = true;
+    status.textContent = 'Concierge is typing...';
+
+    // Remove any existing option buttons
+    document.querySelectorAll('.option-chip-container').forEach(el => el.remove());
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history })
+      });
+      const data = await res.json();
+
+      let reply = data.reply || data.error || "Sorry, I'm having trouble connecting.";
+      addMessage('Concierge', reply, data.options);
+
+      // Update history with response
+      history.push({ role: "assistant", content: reply });
+
+      if (data.action === 'done') {
+        // Optional: Could redirect or show a confetti effect
+      }
+
+    } catch (err) {
+      addMessage('Concierge', 'Network error. Please try again.');
+    } finally {
+      sendBtn.disabled = false;
+      status.textContent = '';
+      input.focus();
+    }
+  }
+
+  function addMessage(sender, text, options = []) {
+    const isUser = sender === 'You';
+    const wrapper = document.createElement('div');
+    wrapper.className = isUser ? 'flex gap-3 justify-end' : 'flex gap-3';
+
+    // Avatar
+    const avatar = document.createElement('div');
+    avatar.className = `w-8 h-8 rounded-full flex items-center justify-center text-sm flex-shrink-0 ${isUser ? 'bg-slate-200 order-2' : 'bg-emerald-100'}`;
+    avatar.textContent = isUser ? '👤' : '🤖';
+
+    // Message Content Container (Bubble + Options)
+    const contentContainer = document.createElement('div');
+    contentContainer.className = "flex flex-col gap-2 max-w-[85%]";
+    if (isUser) contentContainer.classList.add("items-end");
+
+    // Bubble
+    const bubble = document.createElement('div');
+    bubble.className = isUser
+      ? 'bg-emerald-600 text-white p-4 rounded-2xl rounded-tr-none shadow-md text-sm leading-relaxed'
+      : 'bg-white p-4 rounded-2xl rounded-tl-none shadow-sm text-slate-700 text-sm leading-relaxed border border-slate-100';
+
+    // Handle newlines
+    bubble.innerHTML = text.replace(/\n/g, '<br>');
+
+    contentContainer.appendChild(bubble);
+
+    // Options (Native Chips)
+    if (!isUser && options && options.length > 0) {
+      const optsContainer = document.createElement('div');
+      optsContainer.className = "option-chip-container flex flex-wrap gap-2 mt-1";
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.className = "px-4 py-2 bg-emerald-50 text-emerald-700 bg-white border border-emerald-200 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors rounded-full text-xs font-semibold shadow-sm";
+        btn.onclick = () => sendMessage(opt);
+        optsContainer.appendChild(btn);
+      });
+
+      contentContainer.appendChild(optsContainer);
+    }
+
+    wrapper.appendChild(avatar);
+    wrapper.appendChild(contentContainer);
+    log.appendChild(wrapper);
+    scrollToBottom();
+  }
+
+  // Triggered by Option Chips
+  function triggerOption(optionName) {
+    if (optionName === 'Table Booking') {
+      sendMessage("I would like to book a table.");
+    } else {
+      sendMessage(`I am interested in ${optionName}.`);
+    }
+  }
+
+  document.getElementById('chat-form').addEventListener('submit', () => sendMessage(input.value.trim()));
+  sendBtn.addEventListener('click', () => sendMessage(input.value.trim()));
+</script>
+{% endblock %}

@@ -1,0 +1,6 @@
+{
+  "name": "BELLA VISTA ",
+  "description": "A sophisticated restaurant reservation system powered by a multi-agent orchestration (Planner, Executor, and Reflection) using the Gemini API.",
+  "requestFramePermissions": []
+}
+

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="max-w-5xl mx-auto px-4 py-12">
+    <div class="bg-white rounded-[2.5rem] shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-emerald-900 px-8 py-14 text-center text-white relative">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+        <div class="relative z-10 space-y-4">
+          <div class="w-20 h-20 mx-auto bg-white/20 rounded-3xl flex items-center justify-center shadow-inner border border-white/20">
+            <svg class="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h2 class="text-4xl font-serif font-black tracking-tight">{{ config.name }}</h2>
+          <p class="text-emerald-100 font-mono text-xs tracking-[0.3em] uppercase">Booking ID: {{ reservation.id }}</p>
+        </div>
+      </div>
+
+      <div class="p-10 md:p-14 space-y-10">
+        <section class="text-center">
+          <div class="inline-block px-4 py-1.5 bg-emerald-50 text-emerald-800 rounded-full text-[11px] font-black uppercase tracking-[0.25em] mb-6 border border-emerald-100">
+            Reserved and Confirmed
+          </div>
+          <p class="text-2xl font-serif text-slate-900 leading-relaxed max-w-3xl mx-auto">{{ note }}</p>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+            <p class="text-[10px] font-black text-slate-500 uppercase mb-2 tracking-widest">Guest</p>
+            <p class="text-xl font-black text-slate-950">{{ reservation.name }}</p>
+          </div>
+          <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+            <p class="text-[10px] font-black text-slate-500 uppercase mb-2 tracking-widest">Party Size</p>
+            <p class="text-xl font-black text-slate-950">{{ reservation.people }} guests</p>
+          </div>
+          <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+            <p class="text-[10px] font-black text-slate-500 uppercase mb-2 tracking-widest">Arrival Date</p>
+            <p class="text-xl font-black text-slate-950">{{ reservation.date }}</p>
+          </div>
+          <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-2">
+            <p class="text-[10px] font-black text-slate-500 uppercase mb-2 tracking-widest">Preferred Slot</p>
+            <p class="text-xl font-black text-slate-950">{{ reservation.time }}</p>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-black
+                         {% if reservation.status == 'cancelled' %}
+                           bg-rose-100 text-rose-700 border border-rose-200
+                         {% else %}
+                           bg-emerald-100 text-emerald-700 border border-emerald-200
+                         {% endif %}">
+              {{ reservation.status|upper }}
+            </span>
+          </div>
+        </section>
+
+        <div class="flex flex-col sm:flex-row justify-center gap-4 pt-6 border-t border-slate-200">
+          <a href="mailto:{{ config.managerEmail }}?subject=Reservation%20{{ reservation.id }}&body=Please%20prepare%20for%20{{ reservation.name }}%20(%20{{ reservation.people }}%20guests)%20on%20{{ reservation.date }}%20at%20{{ reservation.time }}."
+             class="px-8 py-4 bg-emerald-800 text-white rounded-2xl font-black hover:bg-emerald-950 transition-all shadow-lg text-center">
+            Send Manager Email
+          </a>
+          <a href="{{ url_for('home') }}" class="px-8 py-4 bg-slate-950 text-white rounded-2xl font-black hover:bg-black transition-all shadow-lg text-center">
+            New Reservation
+          </a>
+          <a href="{{ url_for('reservations') }}" class="px-8 py-4 bg-white text-slate-900 border border-slate-200 rounded-2xl font-black hover:bg-slate-50 transition-all shadow-md text-center">
+            View Ledger
+          </a>
+          {% if reservation.status != 'cancelled' %}
+          <form method="post" action="{{ url_for('cancel', booking_id=reservation.id) }}" class="sm:ml-2">
+            <button
+              type="submit"
+              class="w-full sm:w-auto px-8 py-4 bg-amber-600 text-white rounded-2xl font-black hover:bg-amber-700 transition-all shadow-md text-center"
+              onclick="return confirm('Are you sure you want to cancel this reservation?');"
+            >
+              Cancel Reservation
+            </button>
+          </form>
+          {% endif %}
+          <form method="post" action="{{ url_for('delete', booking_id=reservation.id) }}" class="sm:ml-2">
+            <button
+              type="submit"
+              class="w-full sm:w-auto px-8 py-4 bg-rose-600 text-white rounded-2xl font-black hover:bg-rose-700 transition-all shadow-md text-center"
+              onclick="return confirm('Are you sure you want to permanently delete this reservation? This action cannot be undone.');"
+            >
+              Delete Reservation
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
